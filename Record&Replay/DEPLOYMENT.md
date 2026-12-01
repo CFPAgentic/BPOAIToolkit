@@ -23,6 +23,44 @@ from the offering owner.
   retention and operating costs.
 - Completed [identity, consent and Windows 365 setup](IDENTITY-SETUP.md).
 
+### When bringing your own Foundry resource
+
+Complete these checks before installation if the selected offer uses an existing
+Foundry account and project:
+
+- Use an existing `AIServices` Foundry account and project in the installation
+  subscription. The project must already have a managed identity and support
+  hosted code agents plus Content Understanding `prebuilt-video`.
+- Deploy and record the exact supported model deployment names:
+  `gpt-5.2`, the selected reasoning model, and `text-embedding-3-large`.
+- In [Content Understanding Studio](https://aka.ms/cu-studio), open **Settings**
+  and add the selected Foundry resource. Confirm all required mappings show as
+  configured, including:
+
+  | Content Understanding model/scenario | Foundry deployment |
+  |---|---|
+  | `gpt-5.2` | Selected GPT-5.2 deployment |
+  | Prebuilt default scenario / `prebuilt-analyzer-completion` | Selected GPT-5.2 deployment |
+  | Prebuilt search scenario / `prebuilt-analyzer-completion-mini` | Selected GPT-5.2 deployment |
+  | `text-embedding-3-large` | Selected embedding deployment |
+  | Prebuilt embedding / `prebuilt-analyzer-embedding` | Selected embedding deployment |
+
+  The Studio may display these as **Auto-configured**. That display is valid
+  only after the selected Foundry resource is connected and the exact deployment
+  names match. Existing-Foundry installation validates these resource defaults;
+  it does not configure or overwrite them.
+- Permit the offering's installer/runtime egress through the existing Foundry
+  network controls. For a restricted public account, allow the shared NAT
+  outbound IP shown by the deployment; for a private-only account, approve the
+  required private endpoint/DNS path. `Trusted Azure services` alone does not
+  grant a VNet-connected installer access.
+- Supply the dedicated existing-Foundry deployment UAMI requested by the
+  offer. Pre-authorize nested ARM deployments, account/project reads and the
+  constrained role assignments required at the account/project scopes.
+- To avoid custom role-definition creation, supply the optional **Existing
+  Foundry tracing installer role definition GUID**. The role must be assignable
+  at the selected project and permit project-connection reads/writes.
+
 The current deployment uses separate delegated subnets for Container Apps and
 the optional Functions executor, with shared NAT egress. UI/API HTTPS and
 authenticated Functions endpoints remain publicly reachable. This profile
@@ -39,6 +77,8 @@ Never put tokens or credentials into these fields.
 | Input | What to provide |
 |---|---|
 | Existing shared UAMI resource ID | Customer-owned identity for API, executor and installer |
+| Existing Foundry deployment UAMI resource ID | Dedicated customer identity pre-authorized for existing-Foundry deployments |
+| Existing Foundry tracing installer role definition GUID | Optional approved role GUID that avoids custom tracing-role creation |
 | Blueprint client ID | Existing verified Agent Identity Blueprint |
 | Agent Identity ID | Enabled instance linked to that Blueprint |
 | Agent User object ID | Linked Agent User's actual object ID |
