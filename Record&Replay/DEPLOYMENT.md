@@ -106,8 +106,24 @@ Blueprint Principal object ID or a CRM privilege list.
 5. Submit and monitor the deployment and installer results.
 6. Retain the application URL, callback URL, installation/probe identifiers and
    verification outputs in an approved customer location.
-7. Register the callback and test human sign-in as described in
-   [identity setup](IDENTITY-SETUP.md#8-prepare-human-ui-sign-in).
+7. In the deployment outputs, copy the generated `authenticationCallbackUrl`.
+   For a Front Door installation it must use the public Front Door hostname:
+
+   ```text
+   https://<front-door-hostname>/.auth/login/aad/callback
+   ```
+
+8. Open **Microsoft Entra admin center → App registrations → the UI application
+   supplied during installation → Authentication → Web**. Add that exact
+   `authenticationCallbackUrl` under **Web redirect URIs**, save it, and enable
+   **ID tokens** under Implicit grant and hybrid flows. Add it under **Web**, not
+   **Single-page application**. Keep other required redirect URIs.
+9. Test human sign-in as described in
+   [identity setup](IDENTITY-SETUP.md#8-prepare-human-ui-sign-in). A valid test
+   must use the Front Door URL, redirect to the tenant sign-in endpoint with the
+   registered Front Door callback, and return to the application. Registering
+   the Container Apps origin hostname instead does not replace the Front Door
+   callback.
 
 For a managed application plan, have the publisher confirm **Incremental**
 deployment mode in its Technical configuration. Nested template modes do not
